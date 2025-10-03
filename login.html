@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - NKD Trung Auto</title>
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:200,300" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        /* Hiệu ứng thu gọn và Welcome */
+        .login-success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        /* Thu gọn tất cả text và button về chấm giữa màn hình */
+        .shrink-content {
+            animation: shrinkToCenter 2s ease-in-out forwards;
+        }
+
+        @keyframes shrinkToCenter {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            70% {
+                transform: scale(0.1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Chấm ở giữa màn hình - BỎ */
+        /* .center-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.8);
+            opacity: 0;
+            animation: dotAppear 1s ease-out 2s forwards, dotDisappear 1s ease-out 3.5s forwards;
+        }
+
+        @keyframes dotAppear {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes dotDisappear {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+        } */
+
+        /* Text Welcome từ từ phóng to */
+        .welcome-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Lobster', cursive;
+            font-size: 0px;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.8), 0 0 60px rgba(76, 175, 80, 0.5);
+            opacity: 0;
+            animation: welcomeGrow 2.5s ease-out 2s forwards;
+        }
+
+        @keyframes welcomeGrow {
+            0% {
+                opacity: 0;
+                font-size: 0px;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            30% {
+                opacity: 1;
+                font-size: 40px;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                font-size: 80px;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Hiệu ứng fade out cuối */
+        .final-fadeout {
+            animation: finalFade 1s ease-out 4.5s forwards;
+        }
+
+        @keyframes finalFade {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Ẩn nội dung gốc sau khi thu gọn */
+        .content-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* CSS cho password toggle */
+        .password-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 45%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+            z-index: 10;
+            padding: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #333;
+        }
+
+        .password-toggle.active {
+            color: #007bff;
+        }
+
+        /* Điều chỉnh padding của input password để không bị che bởi icon */
+        input[type="password"], 
+        input[type="text"].password-input {
+            padding-right: 45px !important;
+        }
+
+        /* Ẩn icon show/hide password mặc định của browser */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear,
+        input[type="password"]::-webkit-contacts-auto-fill-button,
+        input[type="password"]::-webkit-credentials-auto-fill-button {
+            display: none !important;
+        }
+
+        /* Ẩn icon mắt mặc định trên Edge/Chrome */
+        input[type="password"]::-webkit-password-reveal-button {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper" id="wrapper">
+        <div class="container">
+            <h1>3 Boys Auto</h1>
+            
+            <form id="loginForm" autocomplete="off" data-lpignore="true">
+                <input type="text" style="display:none" autocomplete="new-text">
+                <input type="password" style="display:none" autocomplete="new-password">
+                
+                <input type="email" id="email" name="email" placeholder="Email (@gmail.com)" autocomplete="new-email" value="" data-lpignore="true" required>
+                
+                <div class="password-container">
+                    <input type="password" id="password" name="password" placeholder="Mật khẩu" autocomplete="new-password" value="" data-lpignore="true" required>
+                    <i class="fas fa-eye-slash password-toggle" id="togglePassword" onclick="togglePasswordVisibility()"></i>
+                </div>
+                
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember"> Ghi nhớ đăng nhập
+                    </label>
+                    <a href="#" class="forgot-password">Quên mật khẩu?</a>
+                </div>
+                
+                <button type="submit" id="login-button">Đăng nhập</button>
+            </form>
+            
+            <div class="divider">
+                <span>hoặc</span>
+            </div>
+            
+            <div class="additional-options">
+                <button class="google-login-btn" onclick="showGmailLogin()">
+                    <i class="fab fa-google"></i> Đăng nhập bằng Gmail
+                </button>
+                
+                <div class="register-link">
+                    Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a>
+                </div>
+                
+                <div class="admin-login-link">
+                    <a href="admin-login.html" class="admin-link">
+                        <i class="fas fa-user-shield"></i> Đăng nhập Admin
+                    </a>
+                </div>
+                
+                <div class="back-to-site">
+                    <a href="index.html"><i class="fas fa-home"></i> Về trang chủ</a>
+                </div>
+            </div>
+        </div>
+        
+        <ul class="bg-bubbles">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ul>
+    </div>
+            
+            <!-- Gmail Login Modal -->
+            <div id="gmailModal" class="gmail-modal" style="display: none;">
+                <div class="gmail-modal-content">
+                    <div class="gmail-modal-header">
+                        <h3><i class="fab fa-google"></i> Đăng nhập bằng Gmail</h3>
+                        <span class="gmail-close" onclick="closeGmailLogin()">&times;</span>
+                    </div>
+                    <div class="gmail-modal-body">
+                        <form id="gmailForm" autocomplete="off">
+                            <div class="form-group">
+                                <label for="gmailEmail">Email Gmail:</label>
+                                <input type="email" id="gmailEmail" autocomplete="new-email" value="" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="gmailPassword">Mật khẩu Gmail:</label>
+                                <input type="password" id="gmailPassword" autocomplete="new-password" value="" required>
+                            </div>
+                            <button type="submit" class="gmail-submit-btn">
+                                <i class="fab fa-google"></i> Đăng nhập
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="register-link">
+                Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a>
+            </div>
+            <div class="admin-login-link">
+                <a href="admin-login.html" class="admin-link">
+                    <i class="fas fa-user-shield"></i> Đăng nhập Admin
+                </a>
+            </div>
+            <div class="back-to-site">
+                <a href="index.html"><i class="fas fa-home"></i> Về trang chủ</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hiển thị form đăng nhập Gmail
+        function showGmailLogin() {
+            document.getElementById('gmailModal').style.display = 'flex';
+        }
+        
+        // Đóng form đăng nhập Gmail
+        function closeGmailLogin() {
+            document.getElementById('gmailModal').style.display = 'none';
+        }
+        
+        // Xử lý đăng nhập Gmail
+        document.getElementById('gmailForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('gmailEmail').value;
+            const password = document.getElementById('gmailPassword').value;
+            
+            // Kiểm tra định dạng Gmail
+            if (!email.endsWith('@gmail.com')) {
+                alert('Vui lòng nhập địa chỉ Gmail hợp lệ (phải có @gmail.com)');
+                return;
+            }
+            
+            // Giả lập đăng nhập thành công với Gmail
+            if (email && password.length >= 6) {
+                // Đóng modal Gmail trước
+                closeGmailLogin();
+                
+                // Bắt đầu hiệu ứng đăng nhập thành công
+                startLoginSuccessAnimation();
+                
+                setTimeout(() => {
+                    const userName = email.split('@')[0]; // Lấy phần trước @ làm tên
+                    
+                    const userInfo = {
+                        id: 'gmail_' + Date.now(),
+                        name: userName,
+                        email: email,
+                        picture: `https://ui-avatars.com/api/?name=${userName}&background=db4437&color=fff&size=50`,
+                        loginTime: new Date().toISOString(),
+                        loginType: 'gmail'
+                    };
+                    
+                    localStorage.setItem('userLoggedIn', 'true');
+                    localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                    
+                    window.location.href = 'index.html';
+                }, 5500); // Chờ hiệu ứng hoàn thành (5.5 giây)
+            } else {
+                alert('Vui lòng nhập email Gmail và mật khẩu (ít nhất 6 ký tự)');
+            }
+        });
+
+        // Hiệu ứng success khi đăng nhập (jQuery version)
+        $("#login-button").click(function(event){
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Kiểm tra định dạng Gmail cho form chính
+            if (!email.endsWith('@gmail.com')) {
+                alert('Vui lòng nhập địa chỉ Gmail hợp lệ (phải có @gmail.com)');
+                return;
+            }
+            
+            // Kiểm tra đăng nhập thông thường
+            if (email && password) {
+                // Bắt đầu hiệu ứng đăng nhập thành công
+                startLoginSuccessAnimation();
+                
+                setTimeout(() => {
+                    const userName = email.includes('@') ? email.split('@')[0] : email;
+                    
+                    const userInfo = {
+                        id: 'user_' + Date.now(),
+                        name: userName,
+                        email: email,
+                        picture: `https://ui-avatars.com/api/?name=${userName}&background=007bff&color=fff&size=50`,
+                        loginTime: new Date().toISOString(),
+                        loginType: 'normal'
+                    };
+                    
+                    localStorage.setItem('userLoggedIn', 'true');
+                    localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                    window.location.href = 'index.html';
+                }, 5500); // Chờ hiệu ứng hoàn thành (5.5 giây)
+            } else {
+                alert('Vui lòng nhập email Gmail và mật khẩu');
+            }
+        });
+
+        // Function tạo hiệu ứng đăng nhập thành công
+        function startLoginSuccessAnimation() {
+            // Tạo overlay cho hiệu ứng
+            const overlay = document.createElement('div');
+            overlay.className = 'login-success-overlay';
+            document.body.appendChild(overlay);
+
+            // Thu gọn tất cả nội dung (trừ background)
+            const container = document.querySelector('.container');
+            container.classList.add('shrink-content');
+
+            // Tạo text Welcome (xuất hiện sau 2s - ngay sau khi thu gọn xong)
+            const welcomeText = document.createElement('div');
+            welcomeText.className = 'welcome-text';
+            welcomeText.textContent = 'Welcome!';
+            overlay.appendChild(welcomeText);
+
+            // Ẩn container gốc sau khi thu gọn xong
+            setTimeout(() => {
+                container.classList.add('content-hidden');
+            }, 2000);
+
+            // Fade out toàn bộ để redirect
+            setTimeout(() => {
+                overlay.classList.add('final-fadeout');
+            }, 4500);
+        }
+
+        // Kiểm tra nếu đã đăng nhập
+        if (localStorage.getItem('userLoggedIn') === 'true') {
+            window.location.href = 'index.html';
+        }
+        
+        // Đảm bảo form luôn trống khi load trang
+        document.addEventListener('DOMContentLoaded', function() {
+            clearAllForms();
+            
+            // Chỉ clear 1 lần sau khi DOM load xong
+            setTimeout(function() {
+                clearAllForms();
+            }, 100);
+            
+            // Clear lần cuối sau 500ms
+            setTimeout(function() {
+                clearAllForms();
+            }, 500);
+        });
+        
+        // Function để clear toàn bộ form
+        function clearAllForms() {
+            // Clear tất cả input fields
+            const emailField = document.getElementById('email');
+            const passwordField = document.getElementById('password');
+            const gmailEmailField = document.getElementById('gmailEmail');
+            const gmailPasswordField = document.getElementById('gmailPassword');
+            
+            if (emailField && (emailField.value === 'wed123123' || emailField.value.includes('wed') || emailField.value === '')) {
+                emailField.value = '';
+                emailField.setAttribute('value', '');
+            }
+            if (passwordField && (passwordField.value.includes('123') || passwordField.value === '')) {
+                passwordField.value = '';
+                passwordField.setAttribute('value', '');
+            }
+            if (gmailEmailField) {
+                gmailEmailField.value = '';
+                gmailEmailField.setAttribute('value', '');
+            }
+            if (gmailPasswordField) {
+                gmailPasswordField.value = '';
+                gmailPasswordField.setAttribute('value', '');
+            }
+        }
+        
+        // Chỉ clear khi focus vào input và có giá trị không mong muốn
+        document.addEventListener('focus', function(e) {
+            if (e.target.type === 'email' || e.target.type === 'password') {
+                if (e.target.value === 'wed123123' || (e.target.value.includes('wed') && e.target.value.length > 0)) {
+                    e.target.value = '';
+                }
+            }
+        }, true);
+        
+        // Đóng modal khi click bên ngoài
+        window.onclick = function(event) {
+            const modal = document.getElementById('gmailModal');
+            if (event.target == modal) {
+                closeGmailLogin();
+            }
+        }
+
+        // Function toggle hiện/ẩn mật khẩu cho form chính
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+                toggleIcon.classList.add('active');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+                toggleIcon.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - AutoCar</title>
+        <title>Đăng nhập Admin</title>
+    <link rel="stylesheet" href="assets/css/admin-style-new.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Hiệu ứng zoom cho input fields */
+        .form-group input {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, scale 0.3s ease;
+        }
+
+        .form-group input:focus {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.4);
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Hiệu ứng hover nhẹ */
+        .form-group input:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+        }
+
+        /* Đảm bảo form-group có position relative để z-index hoạt động */
+        .form-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        /* Hiệu ứng cho button */
+        .login-btn {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* CSS cho password toggle */
+        .password-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 45%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+            z-index: 10;
+            padding: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #333;
+        }
+
+        .password-toggle.active {
+            color: #007bff;
+        }
+
+        /* Điều chỉnh padding của input password để không bị che bởi icon */
+        .password-container input[type="password"], 
+        .password-container input[type="text"] {
+            padding-right: 45px !important;
+        }
+
+        /* Ẩn icon show/hide password mặc định của browser */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear,
+        input[type="password"]::-webkit-contacts-auto-fill-button,
+        input[type="password"]::-webkit-credentials-auto-fill-button {
+            display: none !important;
+        }
+
+        /* Ẩn icon mắt mặc định trên Edge/Chrome */
+        input[type="password"]::-webkit-password-reveal-button {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="login-box">
+            <h2>Admin Login</h2>
+            <form id="adminLoginForm" autocomplete="off" data-lpignore="true">
+                <input type="text" style="display:none" autocomplete="new-text">
+                <input type="password" style="display:none" autocomplete="new-password">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" autocomplete="new-username" value="" data-lpignore="true" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-container">
+                        <input type="password" id="password" name="password" autocomplete="new-password" value="" data-lpignore="true" required>
+                        <i class="fas fa-eye-slash password-toggle" id="togglePassword" onclick="togglePasswordVisibility()"></i>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">Đăng nhập</button>
+            </form>
+            <div id="error-message" class="error-message" style="display: none;"></div>
+            <div class="back-to-home">
+                <a href="index.html" class="home-link">
+                    <i class="fas fa-home"></i> Về Trang Chủ
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Đảm bảo form luôn trống khi load trang
+        document.addEventListener('DOMContentLoaded', function() {
+            clearAdminForm();
+            
+            // Chỉ clear 1 lần sau khi DOM load xong
+            setTimeout(function() {
+                clearAdminForm();
+            }, 100);
+            
+            // Clear lần cuối sau 500ms
+            setTimeout(function() {
+                clearAdminForm();
+            }, 500);
+        });
+        
+        // Function để clear toàn bộ form
+        function clearAdminForm() {
+            const usernameField = document.getElementById('username');
+            const passwordField = document.getElementById('password');
+            
+            if (usernameField && (usernameField.value === 'wed123123' || usernameField.value.includes('wed') || usernameField.value === '')) {
+                usernameField.value = '';
+                usernameField.setAttribute('value', '');
+            }
+            if (passwordField && (passwordField.value.includes('123') || passwordField.value === '')) {
+                passwordField.value = '';
+                passwordField.setAttribute('value', '');
+            }
+        }
+        
+        // Chỉ clear khi focus vào input và có giá trị không mong muốn
+        document.addEventListener('focus', function(e) {
+            if (e.target.type === 'text' || e.target.type === 'password') {
+                if (e.target.value === 'wed123123' || (e.target.value.includes('wed') && e.target.value.length > 0) || 
+                    (e.target.value.includes('123') && e.target.value.length > 0)) {
+                    e.target.value = '';
+                }
+            }
+        }, true);
+
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('error-message');
+            
+            // Thông tin đăng nhập admin
+            const adminCredentials = {
+                username: 'wed123123',
+                password: '123456'
+            };
+            
+            if (username === adminCredentials.username && password === adminCredentials.password) {
+                // Lưu trạng thái đăng nhập
+                localStorage.setItem('adminLoggedIn', 'true');
+                localStorage.setItem('adminUsername', username);
+                
+                // Chuyển hướng đến trang admin
+                window.location.href = 'admin-themsanpham.html';
+            } else {
+                // Hiển thị thông báo lỗi
+                errorMessage.textContent = 'Tên đăng nhập hoặc mật khẩu không đúng!';
+                errorMessage.style.display = 'block';
+                
+                // Ẩn thông báo lỗi sau 3 giây
+                setTimeout(() => {
+                    errorMessage.style.display = 'none';
+                }, 3000);
+            }
+        });
+
+        // Function toggle hiện/ẩn mật khẩu
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+                toggleIcon.classList.add('active');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+                toggleIcon.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
